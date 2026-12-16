@@ -1907,7 +1907,10 @@
     /* RAKAM BLOĞU DÜZENİ (16.12.2026, öğretmen: «numerik tuşlar en sağda olsun ve her satırda 3 rakam olacak»): tek blok, en sağda,
        her satırda 3 tuş; «Arapça + Türkçe» ayarında tuşta iki rakam birden (büyüğü yazılan), «yalnız Arapça»da yalnız Arapça rakam */
     var CK_NP = [[7, 8, 9], [4, 5, 6], [1, 2, 3]];
-    function ckRakamAyar() { try { return localStorage.getItem('kitapKlavyeRakam') === 'ar' ? 'ar' : 'iki'; } catch (e) { return 'iki'; } }
+    /* SAYFAYA GİT İKİ RAKAM (16.12.2026) — öğretmen: «sayfaya git kısmında varsayılan olarak arapça ve türkçe rakamlar görünsün»:
+       sayfa numarası klavyesinin ayarı ayrı (kitapGitRakam), varsayılanı Arapça + Türkçe; yazı klavyesininki (kitapKlavyeRakam) ayrı kalır */
+    function ckRakamAnahtar() { return CK.sayi ? 'kitapGitRakam' : 'kitapKlavyeRakam'; }
+    function ckRakamAyar() { try { return localStorage.getItem(ckRakamAnahtar()) === 'ar' ? 'ar' : 'iki'; } catch (e) { return 'iki'; } }
     function ckNpBati() { return false; }                              /* YALNIZ ARAPÇA (16.12.2026): her zaman Arapça rakam yazılır (sayfa numarası Git'te çevrilir) */
     function ckNpTus(n) {
       var ar = String.fromCharCode(0x660 + n), tr = String(n), iki = ckRakamAyar() !== 'ar', bati = ckNpBati() && iki;
@@ -1990,7 +1993,7 @@
     }
     function ckBas(d) {
       var t = CK.hedef;
-      if (d === '__rakamAyar') { try { localStorage.setItem('kitapKlavyeRakam', ckRakamAyar() === 'ar' ? 'iki' : 'ar'); } catch (e) { } ckCiz(); if (!CK.sayi) ckYerlestir(); return; }
+      if (d === '__rakamAyar') { try { localStorage.setItem(ckRakamAnahtar(), ckRakamAyar() === 'ar' ? 'iki' : 'ar'); } catch (e) { } ckCiz(); if (!CK.sayi) ckYerlestir(); return; }
       if (d === '__kapat' && CK.sayi) { ckSayiKapat(); return; }
       var nm = /^__n(\d)$/.exec(d);                                   /* RAKAM BLOĞU */
       if (nm) d = ckNpBati() ? nm[1] : String.fromCharCode(0x660 + +nm[1]);

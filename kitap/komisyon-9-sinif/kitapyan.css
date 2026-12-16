@@ -1436,3 +1436,10 @@ html.ua-mod-vurgu-var.dar .ust, html.ua-mod-vurgu-var .ust { overflow: visible; 
 /* YAN ARAÇLAR: araç kipinde Kalem'in altındaki «ayarlar» oku yok */
 html.kk-arac-kip header.ust #tKalem .ua-kk-ok { display: none !important; }
 html.kk-arac-kip:not(.kk-ay-ust):not(.mobil) header.ust #tKalem { padding-bottom: 0 !important; }
+/* SAYFAYA GİT ÇUBUKTA (16.12.2026): «Sayfaya git» kutusu sol menüde değil, alttaki sayfa çubuğunun sonunda */
+html.yanli:not(.mobil) .ua-alt > .git { display: flex !important; align-items: center; gap: 6px; flex: none; margin-left: 12px; padding-left: 12px;
+  border-left: 1px solid rgba(31, 36, 48, .12); font-size: 12.5px; font-weight: 700; color: #5b6471; white-space: nowrap; }
+html.yanli:not(.mobil) .ua-alt > .git label { flex: none; }
+html.yanli:not(.mobil) .ua-alt > .git input { width: 64px; height: 36px; font-size: 17px; border-radius: 10px; }
+html.yanli:not(.mobil) .ua-alt > .git .git-tus { flex: none; }
+html.yanli:not(.mobil) .ua-alt > .git .git-tus { width: 36px; height: 36px; border-radius: 10px; }

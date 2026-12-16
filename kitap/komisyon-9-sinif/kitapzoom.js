@@ -2850,7 +2850,7 @@
       yer: '<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.2L6 21V4.5a1 1 0 0 1 1-1z"/>',
       bitti: '<path d="M5 12.6l4.3 4.3L19 7.2"/>',
       kucult: '<path d="M14.5 6.5 9 12l5.5 5.5"/>',
-      fos: '<path d="M9.5 14.5 6 18v2h4.2l3.3-3.3"/><path d="M9.5 14.5 15.8 5a2 2 0 0 1 2.8-.6l1.1.7a2 2 0 0 1 .6 2.8L13.5 16.7z"/><path d="M12 11l3.5 2.3"/>',   /* FOSFORLU ŞERİTTE (11.12.2026) */
+      fos: '<path class="kk-fos-iz" d="M3.2 21h9.6" style="stroke:var(--kk-fr,#FFD21F);stroke-width:3.4;opacity:.9"/><path d="M14.6 3.4a1.6 1.6 0 0 1 2.3 0l3.7 3.7a1.6 1.6 0 0 1 0 2.3l-7.3 7.3-6-6z"/><path d="M7.3 10.7l-1.6 1.6 6 6 1.6-1.6"/><path d="M5.7 12.3 3.4 17.6l1 1 5.3-2.3"/>',   /* FOSFORLU SİMGE YENİ (16.12.2026, öğretmen: «fosforlu kalem svg sini güncelle, çok daha güzel olsun»): eğik fosforlu kalem + altında renk izi */   /* FOSFORLU ŞERİTTE (11.12.2026) */
       daha: '<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',   /* KALEM POPUP (13.12.2026) */
       lazer: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/>',   /* İŞARETÇİ (11.12.2026) */
       imlec: '<path d="M6 3.8v14.6l3.9-3.7 2.6 5.7 2.7-1.2-2.6-5.6 5.4-.2z"/>',   /* fare imleci: sayfada gez (25.10.2026) */

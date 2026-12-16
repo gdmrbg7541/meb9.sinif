@@ -6409,7 +6409,10 @@
       if (Array.isArray(ye) && ye.length === 4 && +ye[2] > +ye[0] && +ye[3] > +ye[1]) return { x1: +ye[0], y1: +ye[1], x2: +ye[2], y2: +ye[3] };
       var a = g && g.eb; if (!a || !isFinite(+a.y)) return dsYonergeTahmin(s, g);   /* YÖNERGE TAHMİNİ (03.11.2026) */
       var Y = kok.KITAP_YONERGE, R = (Y && Y.sayfa && Y.sayfa[s]) || [], en = null, ey = +a.y;
-      R.forEach(function (r) { var d = Math.abs((r[1] + r[3]) / 2 - ey); if (d < 3.5 && (!en || d < en.d)) en = { d: d, r: r }; });
+      /* İKİ SÜTUN (Padlet 15.12.2026) — öğretmen: «43: 3. soruya tıklanınca yakınlaşma aktif değil»: aynı yükseklikte iki sütunda
+         iki yönerge varsa yalnız yüksekliğe bakınca sağdakini alıyordu; düğmenin (eb.x) sütunundaki yönerge önce gelir. */
+      var ex = +a.x, Rs = isFinite(ex) ? R.filter(function (r) { return ex >= r[0] - 7 && ex <= r[2] + 7; }) : [];
+      [Rs, R].forEach(function (K) { if (!en) K.forEach(function (r) { var d = Math.abs((r[1] + r[3]) / 2 - ey); if (d < 3.5 && (!en || d < en.d)) en = { d: d, r: r }; }); });
       if (en) return { x1: en.r[0], y1: en.r[1], x2: en.r[2], y2: en.r[3] };
       var x = dsYuzde(a.x, 5);                                       /* yönerge bulunamadı: düğmenin yanındaki satır */
       return x < 50 ? { x1: Math.min(60, x + 6), y1: Math.max(0, ey - 2.6), x2: 93, y2: Math.min(100, ey + 2.6) }
@@ -6424,8 +6427,8 @@
       var Y = kok.KITAP_YONERGE, R = ((Y && Y.sayfa && Y.sayfa[s]) || []).filter(function (r) { return (r[1] + r[3]) / 2 >= 6; });
       if (!R.length) return null;
       var L = dsAdimlar(s), ys = [];
-      L.forEach(function (x) { if (x && x.t === 'eb' && isFinite(+x.y) && x.y !== null && x.y !== '') ys.push(+x.y); });
-      var bos = R.filter(function (r) { var c = (r[1] + r[3]) / 2; return !ys.some(function (y) { return Math.abs(c - y) < 3.5; }); });
+      L.forEach(function (x) { if (x && x.t === 'eb' && isFinite(+x.y) && x.y !== null && x.y !== '') ys.push([+x.y, +x.x]); });
+      var bos = R.filter(function (r) { var c = (r[1] + r[3]) / 2; return !ys.some(function (y) { return Math.abs(c - y[0]) < 3.5 && (!isFinite(y[1]) || (y[1] >= r[0] - 7 && y[1] <= r[2] + 7) || !R.some(function (q) { return q !== r && Math.abs((q[1] + q[3]) / 2 - y[0]) < 3.5 && y[1] >= q[0] - 7 && y[1] <= q[2] + 7; })); }); });   /* İKİ SÜTUN (15.12.2026) */
       if (!bos.length) return null;
       var V = kok.KITAP_VERI || {}, Kn = V.kaynak || [], ust = Infinity, j;
       function al(y) { y = +y; if (isFinite(y)) ust = Math.min(ust, y); }

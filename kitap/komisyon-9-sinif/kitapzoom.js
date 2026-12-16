@@ -5195,7 +5195,18 @@
         dsEtkinlikler(s).forEach(function (g) { P.forEach(function (p) { if (p.j >= g.bas && p.j <= g.son) (gr[g.bas] = gr[g.bas] || { g: g, J: [] }).J.push(p.j); }); });
         Object.keys(gr).forEach(function (b0) {
           var d = dsEbDugme(gr[b0].g), b = document.createElement('button'), J = gr[b0].J;
-          b.type = 'button'; b.className = 'ds-kalem-sil'; b.style.left = (d.x + 6.6) + '%'; b.style.top = d.y + '%';
+          /* SİLGİ YÖNERGEYİ KAPATMASIN (16.12.2026, Padlet 5/4, 6/3, 7/6): eskiden düğmenin 6,6 % sağındaydı → yönerge yazısının üstüne
+             düşüyordu. Artık sırayla: yönerge düğmesinin solu (yazının dışı) → hemen altı → eski yer; sayfa kenarına taşan ya da
+             karekod / ses / video düğmesine (KITAP_VERI.sayfa) değen yer atlanır. */
+          var VD = ((kok.KITAP_VERI || {}).sayfa || {})[s] || [];
+          var ADAY = [[d.x - 5.2, d.y], [d.x, d.y + 4.4], [d.x + 6.6, d.y]], slx = ADAY[2][0], sly = ADAY[2][1];
+          for (var ai = 0; ai < ADAY.length; ai++) {
+            var ax = ADAY[ai][0], ay = ADAY[ai][1];
+            if (ax < 3 || ax > 97 || ay > 97) continue;
+            if (VD.some(function (q) { return q && isFinite(+q.x) && ax + 1.8 > +q.x && ax - 1.8 < +q.x + (+q.w || 0) && ay + 1.4 > +q.y && ay - 1.4 < +q.y + (+q.h || 0); })) continue;
+            slx = ax; sly = ay; break;
+          }
+          b.type = 'button'; b.className = 'ds-kalem-sil'; b.style.left = slx + '%'; b.style.top = sly + '%';
           b.title = 'Bu etkinlikte yazılan cevapları sil'; b.setAttribute('aria-label', b.title); b.innerHTML = DS_KL_SILGI;
           b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
           b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (kkYanki(e) || dsIzleyen()) return; dsKlSil(s, J); });

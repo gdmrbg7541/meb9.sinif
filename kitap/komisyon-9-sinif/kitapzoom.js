@@ -208,7 +208,7 @@
       var r = sahne.getBoundingClientRect();
       var mx = (r.width * (z.o - 1)) / 2, my = (r.height * (z.o - 1)) / 2;
       z.x = Math.max(-mx, Math.min(mx, z.x));
-      z.y = Math.max(-my, Math.min(my, z.y));
+      z.y = Math.max(-my - (z.o > 1.02 ? (z.prAlt || 0) : 0), Math.min(my, z.y));   /* PARÇALI YAKINLAŞMA: alttaki düğme kadar fazla kayabilir */
       if (flip.tekli) sayfayaSinirla();
       if (z.odak) { try { z.odak(); } catch (e) { } }   /* ETKİNLİK ODAĞI: bölümün içinde */
     }
@@ -4497,7 +4497,7 @@
       }
       DS_PR.a = a;
       var p = h / n, k = DS_PR.k;
-      return { t: 'yakin', x1: x1, x2: x2, y1: Math.max(y1, y1 + k * p - 3), y2: Math.min(y2, y1 + (k + 1) * p + 3), ay: 1 };
+      return { t: 'yakin', x1: x1, x2: x2, y1: Math.max(y1, y1 + k * p - 3), y2: k >= n - 1 ? Math.min(100, y2 + 5) : Math.min(y2, y1 + (k + 1) * p + 3), ay: 1 };   /* son parça sayfanın en altına kadar: kitabın altı düğmenin üstünde görünür */
     }
     function dsParcaSimdi() {                                         /* ekranın ortası hangi parçada (ders cevabı izleyip kaydırınca da doğru) */
       try {
@@ -4558,6 +4558,9 @@
       if (bw * o > g.w * 0.97) o = Math.max(ENAZ, Math.min(o, g.w * 0.97 / Math.max(1, bw)));   /* UZUN BANT (12.11.2026): izlenecek ses kısmı yoksa bandın tamamı sığsın */
       o = Math.max(ENAZ, Math.min(a.dev ? 14 : ENCOK, Math.min(g.w * 0.97 / Math.max(1, bw), g.h * 0.9 / Math.max(1, bh))));   /* YAZI DEVASA (06.12.2026): «dev» → 14 kata kadar */   /* SEÇİLEN ALAN (25.11.2026): seçilen alanın tamamı ekranı doldurur */
       if (+a.yk > 0) o = Math.max(ENAZ, Math.min(ENCOK, o * (+a.yk) / 100));   /* YAKINLIK ELLE (12.11.2026): tezgâhta ayarlanan oran */
+      var PRA = (DS_PR.b && a.ay === 1 && a.t === 'yakin') ? 72 : 0;     /* PARÇALI YAKINLAŞMA: «▲ 1 / 3 ▼» ekranın en altında; parça onun ÜSTÜNE sığar, kitabın altını kapatmaz */
+      z.prAlt = PRA;
+      if (PRA && bh * o > (g.h - PRA) * 0.94) o = Math.max(ENAZ, (g.h - PRA) * 0.94 / Math.max(1, bh));
       var ox = g.x + g.en / 2;                                           /* yatay: sayfa ortası */
       if (o > og + 0.05) {
         if (bw * o <= g.w * 0.96) ox = bx + bw / 2;
@@ -4566,6 +4569,7 @@
       }
       var cx = ox - g.w / 2, cy = by + bh / 2 - g.h / 2;               /* dikeyde çizilen yerin ortası */
       if (bh * o > g.h * 0.92) cy = by - g.h * 0.03 / o + g.h / (2 * o) - g.h / 2;   /* YÖNERGE TAM SIĞSIN: bant sığmıyor: üstü ekranın üstüne yaslı */
+      if (PRA) cy = by + bh / 2 - g.h / 2 + PRA / (2 * o);   /* parça, düğmenin üstündeki alanın ortasında */
       var eo = z.o, ex = z.x, ey = z.y;                               /* ODAK TEK: aynı hedefse oynama */
       z.o = o; z.x = -cx * o; z.y = -cy * o;
       sinirla();
@@ -8223,7 +8227,7 @@
           var cx = g.w / 2 - z.x / oo, cy = g.h / 2 - z.y / oo;
           var ry1 = g.y + g.boy * o.y1 / 100, ry2 = g.y + g.boy * o.y2 / 100;
           cx = g.en >= 2 * yw ? Math.max(g.x + yw, Math.min(g.x + g.en - yw, cx)) : g.x + g.en / 2;
-          cy = ry2 - ry1 >= 2 * yh ? Math.max(ry1 + yh, Math.min(ry2 - yh, cy)) : (ry1 + ry2) / 2;
+          cy = ry2 - ry1 >= 2 * yh ? Math.max(ry1 + yh, Math.min(ry2 - yh + (z.prAlt || 0) / oo, cy)) : (ry1 + ry2) / 2;   /* PARÇALI YAKINLAŞMA: alttaki düğme kadar boşluk */
           z.x = (g.w / 2 - cx) * oo; z.y = (g.h / 2 - cy) * oo;
         };
         var ox = z.x, oy = z.y; sinirla(); if (ox !== z.x || oy !== z.y) zUygula(true);

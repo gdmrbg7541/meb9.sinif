@@ -1879,7 +1879,7 @@
       if (k === 'cn' && KK.arac === 'cn') { ceSayiMenu(!KK.ceSayiAcik); return; }
       kkAracSec(k);
       if (k === 'cn') setTimeout(function () { ceSayiMenu(true); ceSayiGoster(); }, 0);   /* KALEM MENÜSÜ DÜZENİ: rakama basınca boy + rakam */
-      if (k === 'cy') { CK.istem = true; kkTost('Yazı: sayfada yazacağın yere dokun · yüzen klavye açılır'); }
+      if (k === 'cy') { CK.istem = true; if (!KK.klavyeKip) kkTost('Yazı: sayfada yazacağın yere dokun · yüzen klavye açılır'); }
       else if (k === 'co') kkTost('Ok: eşleştirmeyi parmağınla çiz — başta nokta, sonda ok ucu');
       else if (k === 'cc') kkTost('Daire: şıkkın çevresini sürükle (dokunursan hazır boy)');
     }
@@ -1949,6 +1949,7 @@
     }
     function ckBas(d) {
       var t = CK.hedef;
+      if (d === '__kapat' && KK.klavyeKip) { kkKapat(); return; }   /* KLAVYE KİPİ (16.12.2026): ✕ klavyeyi ve yazmayı tamamen kapatır */
       if (d === '__kapat') { ceKlavye(false); /* KALEM MENÜSÜ DÜZENİ: ✕ yalnız şimdilik kapatır, yeni yere dokununca yine açılır */ if (t) { t.removeAttribute('inputmode'); try { t.focus(); } catch (e) { } } return; }
       if (d === '__dil') { CK.dil = CK.dil === 'tr' ? 'ar' : 'tr'; CK.rakam = false; ckCiz(); ceYaziYer(); return; }
       if (d === '__rakam') { CK.rakam = !CK.rakam; ckCiz(); return; }
@@ -1998,12 +1999,29 @@
       try { localStorage.setItem('kitapKlavyeYer', JSON.stringify(CK.yer)); } catch (x) { }
     }
     function ceKlavye(ac, hedef) {
-      if (!ac) { if (CK.el) CK.el.hidden = true; return; }
+      if (!ac) { if (CK.el) CK.el.hidden = true; kkKlIpucu(); return; }
       if (!CK.el) ckKur();
       if (hedef) CK.hedef = hedef;
       if (CK.hedef) CK.hedef.setAttribute('inputmode', 'none');   /* dokunmatik cihazın kendi klavyesi açılmasın */
       CK.el.hidden = false;
       ckYerlestir();
+      kkKlIpucu();
+    }
+    /* KLAVYE KİPİ (16.12.2026) — öğretmen: «klavyeye basınca kalem popup görünmesin, ekranda yazmak istediğiniz yere dokunun gibi bi
+       yönlendirme olsun, klavyeden çarpıya basınca da klavye ve yazma kısmı tamamen kapansın» */
+    var KK_KLI = null;
+    function kkKlIpucu() {
+      var gor = !!(KK.acik && KK.klavyeKip && KK.arac === 'cy' && !(CK.el && !CK.el.hidden));
+      if (!gor) { if (KK_KLI) KK_KLI.hidden = true; return; }
+      if (!KK_KLI) {
+        KK_KLI = document.createElement('div'); KK_KLI.className = 'kk-kl-ipucu'; KK_KLI.setAttribute('role', 'status');
+        KK_KLI.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + CE_IK.cy + '</svg><span>Ekranda yazmak istediğiniz yere dokunun</span>' +
+          '<button type="button" aria-label="Yazmayı kapat" title="Yazmayı kapat">✕</button>';
+        KK_KLI.querySelector('button').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); kkKapat(); });
+        ['pointerdown', 'touchstart'].forEach(function (t) { KK_KLI.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+        document.body.appendChild(KK_KLI);
+      }
+      KK_KLI.hidden = false;
     }
     (function () {                                                  /* sayfa çevrilince açık yazı yerine konur */
       var onceki = flip.degisti;
@@ -3027,6 +3045,7 @@
     function kkPaletGuncelle() {
       if (KK.tus) { KK.tus.classList.toggle('aktif', KK.acik && !KK.aracKip); KK.tus.setAttribute('aria-pressed', KK.acik && !KK.aracKip ? 'true' : 'false'); }
       kkYanGuncelle();                                             /* YAN ARAÇLAR (16.12.2026) */
+      try { kkKlIpucu(); } catch (e) { }
       sahne.classList.toggle('kk-acik', KK.acik);
       sahne.classList.toggle('kk-silgi', KK.acik && KK.arac === 's');
       sahne.classList.toggle('kk-gez', KK.acik && KK.arac === 'g');
@@ -3060,6 +3079,7 @@
       var p = KK.palet;
       if (p) {
         p.classList.toggle('kk-arac-kip', KK.acik && !!KK.aracKip);   /* YAN ARAÇLAR: kalemsiz şerit */
+        p.classList.toggle('kk-klavye-kip', KK.acik && !!KK.klavyeKip);   /* KLAVYE KİPİ: şerit yok */
         var gizliydi = p.hidden;
         p.hidden = !KK.acik;
         p.classList.toggle('kk-kucuk', !!KK.kucuk);
@@ -3687,7 +3707,7 @@
       KK.bekle = null; KK.iki = null; KK.dok = {};
       KK.acik = false;
       KK.ayarGor = false;
-      KK.aracKip = false;                                          /* YAN ARAÇLAR */
+      KK.aracKip = false; KK.klavyeKip = false;                    /* YAN ARAÇLAR */
       kkListeKapat();
       kkTemizOnay(KK.ayar && KK.ayar.querySelector('[data-kk="temizle"]'), false);
       kkSilgiImlec(null);
@@ -3712,14 +3732,14 @@
        işaretçi, silgi, geri al / yinele ve imleç görünür. Kalem düğmesi şeridi yine kalem kipine döndürür. */
     var KK_ARAC_IK = '<rect x="3" y="8" width="18" height="12" rx="2.2"/><path d="M9 8V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V8"/><path d="M3 13.2h18"/><path d="M10.2 12v2.6h3.6V12"/>';
     function kkKalemKipi() {
-      KK.aracKip = false;
+      KK.aracKip = false; KK.klavyeKip = false;
       if (KK.arac !== 'k' && KK.arac !== 'f') kkAracSec(KK.sonArac === 'f' ? 'f' : 'k');
       KK.kucuk = false; kkPaletGuncelle(); try { kkSeritYerlestir(); } catch (e) { } zUygula(false);
     }
     function kkAracKipi(ac) {
       if (!ac) { kkKapat(); return; }
       if (!KK.acik) { KK.ayarGor = false; kkAc(); }
-      KK.aracKip = true; KK.kucuk = false;
+      KK.aracKip = true; KK.klavyeKip = false; KK.kucuk = false;
       if (KK.arac === 'k' || KK.arac === 'f') KK.arac = 'g';      /* yazmasın: bir araç seçilene kadar imleç */
       kkPaletGuncelle(); try { kkSeritYerlestir(); } catch (e) { } zUygula(false);
     }
@@ -3730,12 +3750,13 @@
       if (KK.acik && KK.arac === 'cy') { kkKapat(); return; }
       var son = KK.sonArac;
       kkAracKipi(true);
+      KK.klavyeKip = true;                                         /* KLAVYE KİPİ: şerit görünmez, yönlendirme görünür */
       ceAracTik('cy');
       if (son === 'k' || son === 'f') KK.sonArac = son;            /* kalem yine kalemle açılsın */
       kkPaletGuncelle();
     }
     function kkYanGuncelle() {
-      var ar = KK.acik && !!KK.aracKip, kl = KK.acik && KK.arac === 'cy', ka = KK.acik && !KK.aracKip;
+      var ar = KK.acik && !!KK.aracKip && !KK.klavyeKip, kl = KK.acik && KK.arac === 'cy', ka = KK.acik && !KK.aracKip;
       [['tAraclar', ar], ['tKlavye', kl]].forEach(function (x) {
         var e = document.getElementById(x[0]); if (!e) return;
         e.classList.toggle('aktif', x[1]); e.setAttribute('aria-pressed', x[1] ? 'true' : 'false');

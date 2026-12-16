@@ -2020,7 +2020,11 @@
   }
   function bolgeIsaretle() {
     if (!CZ) return; var v = +CZ.inp.value - CZ.F;
-    [].forEach.call(CZ.b.children, function (e) { e.classList.toggle('acik', v >= +e.dataset.bas && v <= +e.dataset.son); });
+    var r = '';
+    [].forEach.call(CZ.b.children, function (e) { var a = v >= +e.dataset.bas && v <= +e.dataset.son; e.classList.toggle('acik', a); if (a) r = e.style.getPropertyValue('--r'); });
+    /* ÇUBUK ÜNİTE RENGİNDE (16.12.2026) — öğretmen: «2. üniteye geçildiğinde renk turuncuysa ilerleme çubuğu turuncuya dönüşsün» */
+    var al = CZ.iz.closest('.ua-alt') || CZ.iz;
+    if (r) al.style.setProperty('--ua-r', r); else al.style.removeProperty('--ua-r');
   }
   function cizgiCiz() {
     if (!CZ || !CZ.iz.isConnected || !CZ.iz.clientWidth) return;

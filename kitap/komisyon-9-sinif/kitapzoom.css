@@ -2328,3 +2328,20 @@ html.ds-ders .ds-ebd > .ds-yon.zgizli { display: none; }
 .ds-parca.ds-pr-devam .ds-pr-a { background: #F2B705; color: #1B2333; animation: dsPrNabiz 1.6s ease-in-out infinite; }
 @keyframes dsPrNabiz { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .ds-parca.ds-pr-devam .ds-pr-a { animation: none; } }
+
+/* YAN ARAÇLAR (16.12.2026) — ders / basit çubuğunda ✕'in yanında Klavye ve Araçlar; kalem şeridinin «araç kipi» */
+.ds-bar .ds-kv, .ds-bar .ds-ar { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.ds-bar .ds-kv svg, .ds-bar .ds-ar svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ds-bar .ds-kv.acik, .ds-bar .ds-ar.acik { background: #1E5BD8; color: #fff; }
+html.kk-acik .ds-bar .ds-kl:not(.acik) { background: none; color: inherit; }
+html.kk-acik .ds-bar .ds-kl.acik { background: #1E5BD8; color: #fff; }
+.kk-serit.kk-arac-kip > .kk-turler, .kk-serit.kk-arac-kip > .kk-renkler, .kk-serit.kk-arac-kip > .kk-dahag { display: none !important; }
+.kk-serit.kk-arac-kip:not(.kk-kucuk) [data-kk="gez"] { display: inline-flex !important; }
+.kk-serit.kk-arac-kip:not(.kk-kucuk):not(.kk-dikey) > .kk-cevapla { margin-left: 3px; padding-left: 6px; border-left: 1px solid #E3E8F0; }
+/* CEVAPLARA BAK (16.12.2026) — basit sayfada etkinlik açıkken «Cevaplar» */
+.ds-bar .ds-cv { height: 34px; width: auto; padding: 0 11px 0 8px; gap: 6px; display: flex; align-items: center; border-radius: 10px;
+  background: #13897C; color: #fff; font: 700 13px/1 system-ui, sans-serif; white-space: nowrap; }
+.ds-bar .ds-cv[hidden] { display: none; }
+.ds-bar .ds-cv:hover { background: #0F6F64; }
+.ds-bar .ds-cv svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ds-bar .ds-cv.acik { background: #F2B705; color: #1F2430; }

@@ -618,6 +618,13 @@ button.kk-ay-sat:hover { background: #F1F5F9; }
 .sahne.duz .yuz.arka { transform: none; }
 .sahne.duz .yaprak.cevrildi > .yuz.on,
 .sahne.duz .yaprak:not(.cevrildi) > .yuz.arka { visibility: hidden; }
+/* GÖRÜNMEYEN YÜZ (16.12.2026) — Padlet 9/1: «sy 76 yerine sy 75'in tersten görünüşü».
+   Bazı tahta/tarayıcılarda (GPU, sürüm) çevrilmiş yaprağın ön yüzü
+   backface-visibility'ye uymayıp aynalı boyanıyor: 76 yerine 75 ters görünür,
+   tıklamalar ise 76'ya gider. Çevirme bitince arkada kalan yüz açıkça gizlenir;
+   dönerken (.donuyor, flip.js) ve sürüklerken iki yüz de görünür kalır. */
+.yaprak.cevrildi:not(.donuyor):not(.suruklenen) > .yuz.on,
+.yaprak:not(.cevrildi):not(.donuyor):not(.suruklenen) > .yuz.arka { visibility: hidden; }
 /* düze geçerken ve düzden çıkarken yapraklar kaymasın, dönmesin */
 .kitap.duz-gecis .yaprak { transition: none !important; }
 

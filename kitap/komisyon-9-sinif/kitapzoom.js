@@ -1900,10 +1900,36 @@
       return '<button type="button" class="kz-kl-t' + (sinif ? ' ' + sinif : '') + '" data-k="' + kkEsc(k) + '"' + (baslik ? ' title="' + baslik + '" aria-label="' + baslik + '"' : '') +
         (CK_RENK[k] ? ' style="background:' + CK_RENK[k] + '"' : '') + '>' + et + '</button>';
     }
+    /* RAKAM BLOĞU (16.12.2026) — öğretmen: «sayfaya git kısmında güzel bi numerik klavye yapalım akıllı tahtalarda pratik olsun … var olan
+       klavye tasarımını kullanalım sağına numaralar ekleyelim hem arapça hem türkçe rakamlar olsun, klavye ayarlarında rakamları hem türkçe
+       arapça hem sadece arapça olacak şekilde kullanabilme özelliği olsun». Yüzen klavyenin sağında rakam bloğu; «Sayfaya git» kutusuna
+       dokununca aynı klavye yalnız rakamlarla açılır. Ayar başlıktaki düğmede (localStorage kitapKlavyeRakam: iki | ar). */
+    /* RAKAM BLOĞU DÜZENİ (16.12.2026, öğretmen: «numerik tuşlar en sağda olsun ve her satırda 3 rakam olacak»): tek blok, en sağda,
+       her satırda 3 tuş; «Arapça + Türkçe» ayarında tuşta iki rakam birden (büyüğü yazılan), «yalnız Arapça»da yalnız Arapça rakam */
+    var CK_NP = [[7, 8, 9], [4, 5, 6], [1, 2, 3]];
+    function ckRakamAyar() { try { return localStorage.getItem('kitapKlavyeRakam') === 'ar' ? 'ar' : 'iki'; } catch (e) { return 'iki'; } }
+    function ckNpBati() { return false; }                              /* YALNIZ ARAPÇA (16.12.2026): her zaman Arapça rakam yazılır (sayfa numarası Git'te çevrilir) */
+    function ckNpTus(n) {
+      var ar = String.fromCharCode(0x660 + n), tr = String(n), iki = ckRakamAyar() !== 'ar', bati = ckNpBati() && iki;
+      var et = iki ? '<b>' + (bati ? tr : ar) + '</b><small>' + (bati ? ar : tr) + '</small>' : '<b>' + ar + '</b>';
+      return '<button type="button" class="kz-kl-t kz-np-t" data-k="__n' + n + '" aria-label="' + tr + '">' + et + '</button>';
+    }
+    function ckNpHtml() {
+      var h = '<div class="kz-kl-sag"><div class="kz-np">';
+      CK_NP.forEach(function (r) { h += '<div class="kz-kl-sira">' + r.map(ckNpTus).join('') + '</div>'; });
+      h += '<div class="kz-kl-sira">' + (CK.sayi ? ckTus('__sil', '⌫', 'kz-ozel', 'Sil') + ckNpTus(0) + ckTus('__yaz', 'Git ↵', 'kz-ozel kz-yaz', 'Bu sayfaya git')
+        : ckTus('__sil', '⌫', 'kz-ozel', 'Sil') + ckNpTus(0) + ckTus('.', '.', 'kz-np-t')) + '</div>';
+      return h + '</div></div>';
+    }
     function ckHtml() {
-      var h = '<div class="kz-kl-bas" data-k="__tut"><span class="kz-kl-tut">⠿ Klavye</span>' +
+      var iki = ckRakamAyar() !== 'ar';
+      var h = '<div class="kz-kl-bas" data-k="__tut"><span class="kz-kl-tut">⠿ ' + (CK.sayi ? 'Sayfa numarası' : 'Klavye') + '</span>' +
+        '<button type="button" class="kz-kl-ra" dir="ltr" data-k="__rakamAyar" title="Rakamlar: ' + (iki ? 'Arapça + Türkçe' : 'yalnız Arapça') + ' · değiştir" aria-label="Rakam ayarı">' + (iki ? '١٢٣ + 123' : '١٢٣') + '</button>' +
         '<button type="button" class="kz-kl-x" data-k="__kapat" title="Klavyeyi kapat" aria-label="Klavyeyi kapat">✕</button></div>';
-      if (CK.rakam) CK_RK.forEach(function (sr) { h += '<div class="kz-kl-sira">' + sr.map(function (k) { return ckTus(k, kkEsc(k)); }).join('') + '</div>'; });
+      if (CK.sayi) return h + '<div class="kz-kl-govde">' + ckNpHtml() + '</div>';
+      h += '<div class="kz-kl-govde"><div class="kz-kl-sol">';
+      CK.dil = 'ar';                                                     /* YALNIZ ARAPÇA KLAVYE (16.12.2026): Türkçe harf yok */
+      if (CK.rakam) CK_RK.filter(function (sr, i) { return i !== 1; }).forEach(function (sr) { h += '<div class="kz-kl-sira">' + sr.map(function (k) { return ckTus(k, kkEsc(k)); }).join('') + '</div>'; });
       else if (CK.dil === 'tr') {
         CK_TR.forEach(function (sr, i) {
           h += '<div class="kz-kl-sira">' + (i === 2 ? ckTus('__buyuk', '⇧', 'kz-ozel' + (CK.buyuk ? ' basili' : ''), 'Büyük harf') : '') +
@@ -1916,13 +1942,27 @@
       }
       var ar = CK.dil !== 'tr';
       return h + '<div class="kz-kl-sira">' +
-        ckTus('__dil', ar ? 'ABC' : 'عربي', 'kz-ozel', ar ? 'Türkçe klavye' : 'Arapça klavye') +
         ckTus('__rakam', CK.rakam ? (ar ? 'ا ب' : 'abc') : '١٢٣', 'kz-ozel', 'Rakamlar') +
         ckTus(ar ? '،' : ',', ar ? '،' : ',') + ckTus(' ', '', 'kz-bosluk', 'Boşluk') + ckTus(ar ? '؟' : '?', ar ? '؟' : '?') + ckTus('.', '.') +
         (CK.rakam ? ckTus('__sil', '⌫', 'kz-ozel', 'Sil') : '') +   /* KLAVYE TEK SİL (11.12.2026): harflerde ⌫ üçüncü sırada; rakamlarda altta */
-        ckTus('__yaz', '✓ Yaz', 'kz-ozel kz-yaz', 'Sayfaya yaz') + '</div>';
+        ckTus('__yaz', '✓ Yaz', 'kz-ozel kz-yaz', 'Sayfaya yaz') + '</div></div>' + ckNpHtml() + '</div>';
     }
-    function ckCiz() { if (CK.el) { CK.el.innerHTML = ckHtml(); CK.el.classList.toggle('kz-tr', CK.dil === 'tr' && !CK.rakam); } }
+    function ckCiz() { if (CK.el) { CK.el.innerHTML = ckHtml(); CK.el.classList.toggle('kz-tr', CK.dil === 'tr' && !CK.rakam); CK.el.classList.toggle('kz-sayi', !!CK.sayi); CK.el.classList.toggle('kz-np-iki', ckRakamAyar() !== 'ar'); } }
+    function ckSayiAc(inp) {                                          /* RAKAM BLOĞU: «Sayfaya git» kutusu */
+      if (!CK.el) ckKur();
+      CK.sayi = true; CK.hedef = inp; inp.setAttribute('inputmode', 'none');
+      ckCiz(); CK.el.hidden = false;
+      var r = inp.getBoundingClientRect(), k = CK.el, en = k.offsetWidth, boy = k.offsetHeight;
+      var x = Math.max(4, Math.min(window.innerWidth - en - 4, r.right - en)), y = Math.max(4, r.top - boy - 10);
+      k.style.left = Math.round(x) + 'px'; k.style.top = Math.round(y) + 'px';
+      try { inp.select(); } catch (e) { }
+    }
+    function ckSayiKapat() { if (!CK.sayi) return; CK.sayi = false; if (CK.el) { CK.el.hidden = true; ckCiz(); } var t = CK.hedef; if (t && t.id === 'gitInput') { t.removeAttribute('inputmode'); CK.hedef = null; } }
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target, inp = t && t.closest ? t.closest('#gitInput') : null;
+      if (inp) { if (!(CK.sayi && CK.el && !CK.el.hidden)) setTimeout(function () { ckSayiAc(inp); }, 0); return; }
+      if (CK.sayi && !(t && t.closest && t.closest('.kz-klavye, .git'))) ckSayiKapat();
+    }, true);
     function ckKur() {
       var k = CK.el = document.createElement('div');
       k.className = 'kz-klavye'; k.hidden = true;
@@ -1949,6 +1989,11 @@
     }
     function ckBas(d) {
       var t = CK.hedef;
+      if (d === '__rakamAyar') { try { localStorage.setItem('kitapKlavyeRakam', ckRakamAyar() === 'ar' ? 'iki' : 'ar'); } catch (e) { } ckCiz(); if (!CK.sayi) ckYerlestir(); return; }
+      if (d === '__kapat' && CK.sayi) { ckSayiKapat(); return; }
+      var nm = /^__n(\d)$/.exec(d);                                   /* RAKAM BLOĞU */
+      if (nm) d = ckNpBati() ? nm[1] : String.fromCharCode(0x660 + +nm[1]);
+      if (CK.sayi && d === '__yaz') { if (t) { t.value = String(t.value || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }); t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } ckSayiKapat(); return; }
       if (d === '__kapat' && KK.klavyeKip) { kkKapat(); return; }   /* KLAVYE KİPİ (16.12.2026): ✕ klavyeyi ve yazmayı tamamen kapatır */
       if (d === '__kapat') { ceKlavye(false); /* KALEM MENÜSÜ DÜZENİ: ✕ yalnız şimdilik kapatır, yeni yere dokununca yine açılır */ if (t) { t.removeAttribute('inputmode'); try { t.focus(); } catch (e) { } } return; }
       if (d === '__dil') { CK.dil = CK.dil === 'tr' ? 'ar' : 'tr'; CK.rakam = false; ckCiz(); ceYaziYer(); return; }
@@ -1999,8 +2044,9 @@
       try { localStorage.setItem('kitapKlavyeYer', JSON.stringify(CK.yer)); } catch (x) { }
     }
     function ceKlavye(ac, hedef) {
-      if (!ac) { if (CK.el) CK.el.hidden = true; kkKlIpucu(); return; }
+      if (!ac) { if (CK.el) CK.el.hidden = true; CK.sayi = false; kkKlIpucu(); return; }
       if (!CK.el) ckKur();
+      if (CK.sayi) { CK.sayi = false; ckCiz(); }
       if (hedef) CK.hedef = hedef;
       if (CK.hedef) CK.hedef.setAttribute('inputmode', 'none');   /* dokunmatik cihazın kendi klavyesi açılmasın */
       CK.el.hidden = false;
@@ -3730,7 +3776,8 @@
        amacımız istenen bi araca kalem popup yoğun olduğu için sol taraftan da ulaşılabilmesi … bu araçlar sunum ve basit modda da
        çarpının yanında da olsun». Araçlar = aynı şerit «araç kipinde»: kalem türleri, renkler ve ⋯ gizli; ✓ ✗ daire rakam ok yazı,
        işaretçi, silgi, geri al / yinele ve imleç görünür. Kalem düğmesi şeridi yine kalem kipine döndürür. */
-    var KK_ARAC_IK = '<rect x="3" y="8" width="18" height="12" rx="2.2"/><path d="M9 8V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V8"/><path d="M3 13.2h18"/><path d="M10.2 12v2.6h3.6V12"/>';
+    var KK_ARAC_IK = '<path pathLength="1" class="ia1" d="M2.8 6.4l2.1 2.1 3.9-4.3"/><path pathLength="1" class="ia2" d="M15.6 3.6l4.8 4.8M20.4 3.6l-4.8 4.8"/>' +   /* ARAÇLAR SİMGESİ (16.12.2026, öğretmen: «çanta değil küçük bi şekilde ok çarpı tik vs olsun animasyonlu olsun») */
+      '<path pathLength="1" class="ia3" d="M3.4 20.6l5.6-5.6M5.6 14.8h3.6v3.6"/><ellipse pathLength="1" class="ia4" cx="18" cy="18" rx="3.4" ry="2.7"/>';
     function kkKalemKipi() {
       KK.aracKip = false; KK.klavyeKip = false;
       if (KK.arac !== 'k' && KK.arac !== 'f') kkAracSec(KK.sonArac === 'f' ? 'f' : 'k');
@@ -3849,7 +3896,7 @@
       function tus(id, ad, baslik, ik, fn) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'tus kk-yan-tus'; b.id = id;
         b.title = baslik; b.setAttribute('aria-label', ad); b.setAttribute('aria-pressed', 'false');
-        b.innerHTML = svg(ik) + '<span class="yan-et">' + ad + '</span>';
+        b.innerHTML = svg(ik, ik === KK_ARAC_IK ? 'ik-arac' : '') + '<span class="yan-et">' + ad + '</span>';
         b.addEventListener('click', function (e) { e.preventDefault(); if (kkYanki(e)) return; fn(); });
         return b;
       }
@@ -7113,7 +7160,7 @@
         '<button type="button" class="ds-ileri" data-ds="ileri" title="Sonraki adım (' + (rtl ? '←' : '→') + ')" aria-label="Sonraki adım">' + svg(rtl ? DS_GERI : DS_ILERI) + '</button>' +
         '<button type="button" class="ds-cv" data-ds="cevaplar" title="Cevaplara bak: yaklaşma bozulmadan cevaplar açılır · yine bas: geri" aria-label="Cevaplara bak" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><path d="M9 12.2l2.1 2.1 4-4.3"/></svg><span>Cevaplar</span></button>' +   /* CEVAPLARA BAK (16.12.2026) */
         '<button type="button" class="ds-kv" data-ds="klavye" title="Klavye: sayfaya yaz" aria-label="Klavye" aria-pressed="false">' + svg(CE_IK.cy) + '</button>' +   /* YAN ARAÇLAR (16.12.2026) */
-        '<button type="button" class="ds-ar" data-ds="araclar" title="Araçlar: işaretler, işaretçi, silgi" aria-label="Araçlar" aria-pressed="false">' + svg(KK_ARAC_IK) + '</button>' +
+        '<button type="button" class="ds-ar" data-ds="araclar" title="Araçlar: işaretler, işaretçi, silgi" aria-label="Araçlar" aria-pressed="false">' + svg(KK_ARAC_IK, 'ik-arac') + '</button>' +
         '<button type="button" class="ds-kl" data-ds="kalem" title="Kalem (P)" aria-label="Kalem" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.4L16.6 4.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8z"/><path d="M14.5 6.3l3.2 3.2"/></svg></button>' +   /* DERSTE KALEM (06.12.2026) */
         '<button type="button" class="ds-x" data-ds="kapat" title="Ders modunu kapat (Esc)" aria-label="Ders modunu kapat">✕</button>';
       b.addEventListener('click', function (e) {

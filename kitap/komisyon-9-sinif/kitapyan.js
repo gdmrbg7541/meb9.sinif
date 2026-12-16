@@ -2024,6 +2024,14 @@
       window.addEventListener('resize', function () { setTimeout(cizgiCiz, 60); });
       try { new MutationObserver(function () { setTimeout(cizgiCiz, 0); }).observe(H, { attributes: true, attributeFilter: ['data-ip'] }); } catch (e) { }
       inp.addEventListener('input', bolgeIsaretle);
+      /* ÇUBUK BÜYÜR (16.12.2026) — öğretmen: «ilerleme menüsünde ilerleyince biraz büyüsün»: tutunca / sürükleyince büyür, bırakınca küçülür */
+      (function () {
+        var al = inp.closest('.ua-alt'), tut = false, zb = 0;
+        function buyu(a) { clearTimeout(zb); if (a) al.classList.add('ua-buyuk'); else zb = setTimeout(function () { al.classList.remove('ua-buyuk'); }, 500); }
+        inp.addEventListener('pointerdown', function () { tut = true; buyu(true); });
+        ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function () { if (tut) { tut = false; buyu(false); } }, true); });
+        inp.addEventListener('input', function () { if (!tut) { buyu(true); buyu(false); } });
+      })();
       try { new MutationObserver(bolgeIsaretle).observe(document.getElementById('sayfaEt'), { childList: true, characterData: true, subtree: true }); } catch (e) { }
       setTimeout(cizgiCiz, 0); setTimeout(cizgiCiz, 600);     /* yalnız kurulunca; sonra boyut / ip değişince */
     }

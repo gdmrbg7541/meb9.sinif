@@ -1443,3 +1443,18 @@ html.yanli:not(.mobil) .ua-alt > .git label { flex: none; }
 html.yanli:not(.mobil) .ua-alt > .git input { width: 64px; height: 36px; font-size: 17px; border-radius: 10px; }
 html.yanli:not(.mobil) .ua-alt > .git .git-tus { flex: none; }
 html.yanli:not(.mobil) .ua-alt > .git .git-tus { width: 36px; height: 36px; border-radius: 10px; }
+/* SOL MENÜ SİMGELERİ BÜYÜK (16.12.2026) — öğretmen: «sol menüdeki svg ler çok daha büyük olsun»: simgeler 28 px, düğmeler 46 px
+   (açık / kapalı hiza yine aynı: kitap adı 46, yakınlaştırma iki satır 40 + 40) */
+@media (min-width: 760px) and (min-height: 521px) {
+  html.yanli:not(.mobil) header.ust .araclar > .tus { height: 46px; }
+  html.yanli:not(.mobil) header.ust .araclar > .tus > svg, html.yanli:not(.mobil) header.ust .yan-zoom .tus > svg { width: 28px; height: 28px; }
+  html.yanli:not(.mobil) header.ust .araclar > .tus > span.yan-et, html.yanli:not(.mobil) header.ust .araclar > .tus > span { font-size: 14px; }
+  html.yanli.dar:not(.yan-gecici):not(.mobil) header.ust .araclar > .tus { width: 46px; }
+  html.yanli:not(.mobil) .yan-zoom .tus { height: 40px; }
+  html.yanli.dar:not(.yan-gecici):not(.mobil) .yan-zoom .tus { width: 46px; }
+  html.yanli:not(.mobil) .ust .marka { height: 46px; min-height: 46px; max-height: 46px; }
+  html.yanli.dar:not(.mobil) .ust .marka { width: 46px; }
+  html.yanli:not(.mobil) .yan-kapat { height: 42px; }
+  html.yanli:not(.mobil) .yan-kapat svg { width: 28px; height: 28px; }
+  html.yanli.dar:not(.yan-gecici):not(.mobil) .yan-kapat { width: 46px; }
+}

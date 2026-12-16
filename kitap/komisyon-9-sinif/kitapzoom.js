@@ -4479,7 +4479,69 @@
         DS_YQ.anim = false; dsYakinlasHemen(DS_YQ.son.s, DS_YQ.son.a, true); return true;
       } catch (e) { return false; } finally { DS_YQ.anim = true; }
     }
+    /* PARÇALI YAKINLAŞMA (16.12.2026) — öğretmen: «tam sayfa etkinliklerde yaklaşma 2 ya da 3 kısım hâlinde olsun; basit modda
+       da ders modunda da aynı; sayfanın alt kısımlarına yaklaşmayı kolaylaştıracak, kullanan kişinin fark edeceği bir şey».
+       Sayfanın %60'ından uzun bant 2, %80'den uzunu 3 parçada gösterilir (parçalar %3 bindirmeli). Ekranda «▲ 1 / 3 ▼» düğmesi;
+       derste İLERİ / dokunuş önce sonraki parçaya, GERİ öncekine gider. Cevap adımına gelince ilk parçadan başlar.
+       Tezgâhta elle yakınlık (yk) ya da «dev» verilmiş bant bölünmez. Veri değişmez: yalnız motor. */
+    var DS_PR = { key: '', s: 0, a: null, b: null, n: 1, k: 0, i: -2, o: 0, el: null };
+    function dsParcaBant(s, a) {
+      if (!dsBantVar(a) || +a.yk > 0 || a.dev) { DS_PR.b = null; return a; }
+      var x1 = dsYuzde(a.x1, 0), x2 = dsYuzde(a.x2, 100), y1 = dsYuzde(a.y1, 0), y2 = dsYuzde(a.y2, 100), h = y2 - y1;
+      if (h < 60) { DS_PR.b = null; return a; }
+      var n = h >= 80 ? 3 : 2, key = s + ':' + x1 + ':' + x2 + ':' + y1 + ':' + y2;
+      if (DS_PR.key !== key || !DS_PR.b) { DS_PR.key = key; DS_PR.s = s; DS_PR.a = a; DS_PR.b = { x1: x1, x2: x2, y1: y1, y2: y2 }; DS_PR.n = n; DS_PR.k = 0; DS_PR.i = DS.aktif ? DS.i : -2; }
+      else if (DS.aktif && DS.i !== DS_PR.i) {                        /* adım değişti: cevap adımı ilk parçadan */
+        DS_PR.i = DS.i;
+        try { var L = dsAdimlar(s); if (L[DS.i] && L[DS.i].t === 'cevap') DS_PR.k = 0; } catch (e) { }
+      }
+      DS_PR.a = a;
+      var p = h / n, k = DS_PR.k;
+      return { t: 'yakin', x1: x1, x2: x2, y1: Math.max(y1, y1 + k * p - 3), y2: Math.min(y2, y1 + (k + 1) * p + 3), ay: 1 };
+    }
+    function dsParcaSimdi() {                                         /* ekranın ortası hangi parçada (ders cevabı izleyip kaydırınca da doğru) */
+      try {
+        var g = dsSayfaKutu(DS_PR.s), B = DS_PR.b; if (!(g.boy > 0 && z.o > 0)) return DS_PR.k;
+        var yy = ((-z.y / z.o) + g.h / 2 - g.y) / g.boy * 100, p = (B.y2 - B.y1) / DS_PR.n;
+        return Math.max(0, Math.min(DS_PR.n - 1, Math.floor((yy - B.y1) / p)));
+      } catch (e) { return DS_PR.k; }
+    }
+    function dsParcaGit(d) {                                          /* önceki / sonraki parça; yoksa false */
+      if (!DS_PR.b || !(z.o > 1.02) || Math.abs(z.o - DS_PR.o) > DS_PR.o * 0.03) return false;
+      DS_PR.k = dsParcaSimdi();
+      var k = DS_PR.k + d;
+      if (k < 0 || k >= DS_PR.n) return false;
+      DS_PR.k = k; DS_PR.i = DS.aktif ? DS.i : -2;
+      dsYakinlasHemen(DS_PR.s, DS_PR.a, true);
+      return true;
+    }
+    function dsParcaCiz() {                                           /* ekrandaki «▲ 1 / 3 ▼» */
+      var el = DS_PR.el, gor = !!(DS_PR.b && z.o > 1.02 && Math.abs(z.o - DS_PR.o) <= DS_PR.o * 0.03 && (!DS.aktif || DS.s === DS_PR.s));   /* elle büyütülünce gizlenir */
+      try { if (gor && kkGorunen().indexOf(DS_PR.s) < 0) gor = false; } catch (e) { }
+      if (!gor) { if (el) el.hidden = true; return; }
+      if (!el) {
+        el = DS_PR.el = document.createElement('div');
+        el.className = 'ds-parca'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Etkinliğin parçaları');
+        el.innerHTML = '<button type="button" class="ds-pr-y" aria-label="Yukarıdaki parça" title="Yukarıdaki parça">▲</button>' +
+          '<span class="ds-pr-n"></span><button type="button" class="ds-pr-a" aria-label="Aşağıdaki parça" title="Aşağıdaki parça">▼</button>';
+        el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        el.addEventListener('pointerup', function (e) { e.stopPropagation(); });
+        el.addEventListener('click', function (e) {
+          e.stopPropagation(); var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+          dsParcaGit(b.classList.contains('ds-pr-a') ? 1 : -1);
+        });
+        sahne.appendChild(el);
+      }
+      el.hidden = false;
+      DS_PR.k = dsParcaSimdi();
+      el.querySelector('.ds-pr-n').textContent = (DS_PR.k + 1) + ' / ' + DS_PR.n;
+      el.querySelector('.ds-pr-y').disabled = DS_PR.k <= 0;
+      el.querySelector('.ds-pr-a').disabled = DS_PR.k >= DS_PR.n - 1;
+      el.classList.toggle('ds-pr-devam', DS_PR.k < DS_PR.n - 1);   /* aşağısı var: ▼ nabız gibi atar */
+    }
+    setInterval(function () { try { if (DS_PR.el || DS_PR.b) dsParcaCiz(); } catch (e) { } }, 300);
     function dsYakinlasHemen(s, a, zorla) {
+      var a0 = a; a = dsParcaBant(s, a);                              /* PARÇALI YAKINLAŞMA */
       if (!dsBantVar(a)) { if (z.o > 1.02 || z.x || z.y) { z.o = 1; z.x = 0; z.y = 0; sinirla(); zUygula(true); } return; }
       var g = dsSayfaKutu(s);
       if (!(g.en > 0 && g.boy > 0 && g.w > 0 && g.h > 0)) return;
@@ -4507,7 +4569,8 @@
       var eo = z.o, ex = z.x, ey = z.y;                               /* ODAK TEK: aynı hedefse oynama */
       z.o = o; z.x = -cx * o; z.y = -cy * o;
       sinirla();
-      if (DS.aktif) DS_YQ.son = { s: s, a: a };
+      DS_PR.o = z.o;                                                   /* PARÇALI YAKINLAŞMA */
+      if (DS.aktif) DS_YQ.son = { s: s, a: a0 };
       if (!zorla && DS.aktif && Math.abs(z.o - eo) < eo * 0.02 && Math.abs(z.x - ex) < g.w * 0.02 && Math.abs(z.y - ey) < g.h * 0.02) { z.o = eo; z.x = ex; z.y = ey; return; }
       zUygula(DS_YQ.anim !== false);
     }
@@ -6534,7 +6597,7 @@
       return v === 'basit' || v === 'sunum' ? v : '';
     })();
     var BASIT_KC = null;
-    var BASIT_ADIM = { eb: 1, yakin: 1, ortu: 1 };                    /* basit sayfada kalan adımlar */
+    var BASIT_ADIM = { eb: 1, yakin: 1, ortu: 1, kaynak: 1 };         /* basit sayfada kalan adımlar · SES BASİTTE DE (16.12.2026) — öğretmen: «basit modlarda ses dosyaları açılmalı»: etkinliğin sesi / kaynağı açılır (kısım vurgusu yine yok: basitKisim) */
     function basitAdim(a) { return !!(a && BASIT_ADIM[a.t]); }
     function basitAyar() {
       if (BASIT_URL === 'sunum') return null;
@@ -7641,6 +7704,7 @@
       var L = dsAdimlar(DS.s);
       if (L.length && DS.i >= 0 && DS.i < L.length && dsCvIleri(L[DS.i], 1)) return;   /* CEVAP VURGU: önce kapalı cevaplar */
       if (L.length && DS.i >= 0 && DS.i < L.length && DS.m < dsIsaretSay(L[DS.i])) { dsIsaretAdim(DS.m + 1, true); return; }   /* İŞARETLER TEK TEK: sıradaki işaret */
+      if (dsParcaGit(1)) return;                                  /* PARÇALI YAKINLAŞMA: önce sayfanın aşağı parçası */
       if (L.length && DS.i >= 0 && DS.i < L.length - 1 && L[DS.i + 1] && L[DS.i + 1].t === 'kaynak') {   /* SES SÜRERKEN KAYNAK AÇILMAZ (06.12.2026): önce çalan ses durur */
         try {
           var calan = [].filter.call(document.querySelectorAll('audio'), function (q) { return !q.paused && !q.ended && q.currentTime > 0.05; });
@@ -7659,7 +7723,8 @@
       if (dsKsIleri(-1)) return;                                  /* KISIM İLERİ: önceki kısım */
       var L = dsAdimlar(DS.s);
       if (L.length && DS.i >= 0 && DS.i < L.length && dsCvIleri(L[DS.i], -1)) return;   /* CEVAP VURGU: açılan cevaplar kapanır */
-      if (L.length && DS.i >= 0 && DS.i < L.length && DS.m > dsIsaretIlk(L[DS.i])) { DS.cvDur = DS.s + ':' + DS.i; dsIsaretAdim(DS.m - 1, true); return; }   /* CEVAP ELLE: geri → kendiliğinden açılış durur */   /* İŞARETLER TEK TEK: son açılanı kapat */
+      if (L.length && DS.i >= 0 && DS.i < L.length && DS.m > dsIsaretIlk(L[DS.i])) { DS.cvDur = DS.s + ':' + DS.i; dsIsaretAdim(DS.m - 1, true); return; }
+      if (dsParcaGit(-1)) return;                                 /* PARÇALI YAKINLAŞMA: önce yukarı parça */   /* CEVAP ELLE: geri → kendiliğinden açılış durur */   /* İŞARETLER TEK TEK: son açılanı kapat */
       if (L.length && DS.i > -1) { dsAdimaGit(DS.i - 1, true, Infinity); return; }   /* önceki adım bütün işaretleriyle */
       var G = L.length ? dsGorunenAdimli().filter(function (x) { return x < DS.s; }) : [], p = G[G.length - 1];
       if (p) { dsSayfaKur(p, dsAdimlar(p).length - 1, true, Infinity); return; }

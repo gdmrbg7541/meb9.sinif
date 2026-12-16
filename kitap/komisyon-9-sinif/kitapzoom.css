@@ -2306,3 +2306,25 @@ html.ds-ders .ds-ebd > .ds-yon.zgizli { display: none; }
 .ds-vek .cv-blok-yer.ds-ciz { animation: dsBlokYer .5s ease-out .15s both; }
 @keyframes dsBlokYer { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ds-vek .cv-blok.ds-ciz, .ds-vek .cv-blok.ds-ciz > i, .ds-vek .cv-blok-yer.ds-ciz { animation: none; } }
+
+/* ============================================================================
+   PARÇALI YAKINLAŞMA (16.12.2026) — kitapzoom.js dsParcaCiz: uzun (tam sayfa)
+   etkinlikte «▲ 1 / 3 ▼»; aşağısı varken ▼ nabız gibi atar.
+   ========================================================================== */
+.ds-parca {
+  position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 63;
+  display: flex; align-items: center; gap: 4px; padding: 5px 6px; border-radius: 999px;
+  background: rgba(17, 27, 48, .92); color: #fff; box-shadow: 0 10px 30px rgba(10, 20, 40, .35);
+  font: 700 14px/1 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.ds-parca[hidden] { display: none; }
+.ds-parca button {
+  width: 44px; height: 40px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, .12); color: #fff; font: inherit; font-size: 16px;
+}
+.ds-parca button:disabled { opacity: .3; cursor: default; }
+.ds-parca .ds-pr-n { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+.ds-parca.ds-pr-devam .ds-pr-a { background: #F2B705; color: #1B2333; animation: dsPrNabiz 1.6s ease-in-out infinite; }
+@keyframes dsPrNabiz { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .ds-parca.ds-pr-devam .ds-pr-a { animation: none; } }

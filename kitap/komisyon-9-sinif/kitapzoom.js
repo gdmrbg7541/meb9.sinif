@@ -18,7 +18,7 @@
 
    NE YAPAR
    --------
-   · Yakınlaştırma %100–%500, imlecin/parmağın olduğu noktaya doğru.
+   · Yakınlaştırma %100–%700, imlecin/parmağın olduğu noktaya doğru.
    · ÇİFT SAYFADA 6 BÖLGE: açık iki sayfa 6 bölgeye ayrılır (her sayfada 3
      satır). Bir bölgeye tek dokunuş onu ekranı dolduracak kadar büyütür;
      büyükken tek dokunuş küçültür. Akıllı tahtada en çok işe yarayan özellik.
@@ -115,6 +115,7 @@
       '.nokta,[data-git],.html-sayfa a,button,a,input,select,.panel,.kk-palet,.kk-ipucu,.kk-serit,.kk-ayar,.dk,.zs-c';   /* .dk: dokunma alanı (15. bölüm); .zs-c: zaman şeridi çerçevesi (17. bölüm) */
 
     var ENAZ = 1, ENCOK = ayar.encok || 5;
+    var ELCOK = ayar.elcok || Math.max(7, ENCOK);   /* ELLE EN ÇOK %700 (26.12.2026) — öğretmen: «%500 den 700 çıksın defterden fazla olsun». Parmak, düğme, tekerlek ve kumandadan gelen görünüm ELCOK'a, kendiliğinden yakınlaşma (bölge, sunum adımı) eskisi gibi ENCOK'a (%500) kadar */
     /* AKICI PINCH (24.10.2026): kitabın veri.js'inde pinch: 'akici' ise iki
        parmakla yakınlaşma parmakları birebir izler (5. bölüm). Pilot: 8. sınıf. */
     var AKICI = (ayar.pinch || (kok.KITAP_VERI && kok.KITAP_VERI.pinch)) === 'akici';
@@ -237,7 +238,7 @@
       if (engelli()) return;
       if (sunumElleKapali()) return;       /* SUNUMDA ELLE YAKINLAŞMA YOK */               /* Sınıf Ekranı: görünüm kumandadan gelir */
       atalet(false);                       /* fırlatılmış sayfa durur (5. bölüm) */
-      yeni = Math.max(ENAZ, Math.min(ENCOK, yeni));
+      yeni = Math.max(ENAZ, Math.min(ELCOK, yeni));
       var r = sahne.getBoundingClientRect();
       if (mx == null) { mx = r.width / 2; my = r.height / 2; }
       var kx = mx - r.width / 2, ky = my - r.height / 2;
@@ -649,30 +650,30 @@
        · Başta 8 piksellik pay: parmak titremesi büyütmez (08.10.2026'da
          kademeli pinch'e geçilmesinin sebebi buydu).
        · Bırakınca en yakın kademeye yumuşakça oturur (%100 150 200 300 400
-         500); + ve − düğmeleri ve trackpad de bu kademelerle. Sınırın ötesine
+         500 600 700); + ve − düğmeleri ve trackpad de bu kademelerle. Sınırın ötesine
          biraz esner, bırakınca geri gelir.
        · İkinci parmak inince ilk parmağın yaprak çevirmesi ve bölge dokunuşu
          iptal: kıstırma sayfa çevirmez, bölge büyütmez.
        · Bir parmak kalınca o parmakla gezinme sürer. */
-    var KADEMELER = [1, 1.5, 2, 3, 4, 5];
+    var KADEMELER = [1, 1.5, 2, 3, 4, 5, 6, 7];
     var pinchAktif = false, PK = null, pkKare = 0, dokunan = {}, tekerZ = 0;
     function kademe(o) {
       var en = ENAZ, fark = Infinity;
       KADEMELER.forEach(function (k) {
-        if (k < ENAZ || k > ENCOK) return;
+        if (k < ENAZ || k > ELCOK) return;
         var d = Math.abs(Math.log(o / k));
         if (d < fark) { fark = d; en = k; }
       });
       return en;
     }
     function komsuKademe(o, yon) {
-      var L = KADEMELER.filter(function (k) { return k >= ENAZ && k <= ENCOK; });
-      if (yon > 0) { for (var i = 0; i < L.length; i++) if (L[i] > o * 1.02) return L[i]; return ENCOK; }
+      var L = KADEMELER.filter(function (k) { return k >= ENAZ && k <= ELCOK; });
+      if (yon > 0) { for (var i = 0; i < L.length; i++) if (L[i] > o * 1.02) return L[i]; return ELCOK; }
       for (var j = L.length - 1; j >= 0; j--) if (L[j] < o / 1.02) return L[j];
       return ENAZ;
     }
     function lastik(o) {                                 /* sınırın ötesinde direnç */
-      if (o > ENCOK) return ENCOK * Math.pow(o / ENCOK, 0.35);
+      if (o > ELCOK) return ELCOK * Math.pow(o / ELCOK, 0.35);
       if (o < ENAZ) return ENAZ * Math.pow(o / ENAZ, 0.35);
       return o;
     }
@@ -1143,7 +1144,7 @@
       var g = tkSayfa1x(p), W = sahne.clientWidth, H = sahne.clientHeight;
       if (!g || !W || !H) return;
       var vw = Math.max(0.02, sayi(m.fw, 1)) * g.en, vh = Math.max(0.02, sayi(m.fh, 1)) * g.boy;
-      var o = Math.max(ENAZ, Math.min(ENCOK, Math.min(W / vw, H / vh)));
+      var o = Math.max(ENAZ, Math.min(ELCOK, Math.min(W / vw, H / vh)));
       var px = g.x + sayi(m.fx, 0.5) * g.en, py = g.y + sayi(m.fy, 0.5) * g.boy;
       z.o = o; z.x = (W / 2 - px) * o; z.y = (H / 2 - py) * o;
       sinirla(); zUygula(true);
@@ -1226,6 +1227,16 @@
       return ad;
     }
     var KK_KITAP = ayar.kalemAnahtari || kkKitapAdi();
+    /* SINIFIN KİTABI (26.12.2026): sınıftan açılan kitabın yazısı o sınıfındır, 5-A'da yazılan 5-B'de çıkmaz. Yalnız deponun adı
+       ayrılır; tahtaya yansıtma ve öbür ayarlar KK_KITAP ile sürer. Yazılar öğretmenin hesabıyla eşitlenir: sistem/kitapesit.js. */
+    var KK_SINIF = (function () {
+      if (window.KITAP_MEB) return '';
+      try { var p = new URLSearchParams(location.search), l = p.get('okl'), c = p.get('okc'); if (l && c) return l + '|' + c; } catch (e) { }
+      try { var S = window.parent !== window && window.parent.KidefSekme; return (S && S.kitapSinifi && S.kitapSinifi(window)) || ''; } catch (e) { return ''; }
+    })();
+    var KK_DEPOAD = KK_KITAP + (KK_SINIF ? '@' + KK_SINIF : '');
+    var KK_AYRILDI = Date.UTC(2026, 11, 26);              /* bundan eski ortak yazılar sınıfın kitabına da gelir */
+    function kkSahip() { try { return (JSON.parse(localStorage.getItem('kidefSiniflarimSahip') || 'null') || {}).u || ''; } catch (e) { return ''; } }
 
     var KK = {
       acik: false, arac: 'k', sonArac: 'k', renk: 1, kal: 'o', mm: 0.88, fmm: 4.62,   /* mm: kalem · fmm: fosforlu kalınlığı */
@@ -1372,7 +1383,7 @@
       kkIdb.catch(function () { });
       return kkIdb;
     }
-    function kkLsAnahtar() { return 'kitapKalem|' + KK_KITAP; }
+    function kkLsAnahtar() { return 'kitapKalem|' + KK_DEPOAD; }
     function kkLsOku() { try { return JSON.parse(localStorage.getItem(kkLsAnahtar()) || '{}') || {}; } catch (e) { return {}; } }
     function kkLsYaz() {
       var o = {};
@@ -1382,11 +1393,11 @@
     }
     function kkOku() {
       var ls = kkLsOku();                                   /* eskiden (IndexedDB yokken) yazılanlar */
-      return kkIdbAc().then(function (db) {
+      function oku(ad) { return kkIdbAc().then(function (db) {
         return new Promise(function (ok, red) {
           var L = {};
           try {
-            var q = db.transaction(KK_DEPO, 'readonly').objectStore(KK_DEPO).index('kitap').openCursor(IDBKeyRange.only(KK_KITAP));
+            var q = db.transaction(KK_DEPO, 'readonly').objectStore(KK_DEPO).index('kitap').openCursor(IDBKeyRange.only(ad));
             q.onsuccess = function () {
               var c = q.result;
               if (c) { var v = c.value || {}; L[v.s] = { t: +v.t || 0, c: v.c || '' }; c.continue(); }
@@ -1394,6 +1405,13 @@
             };
             q.onerror = function () { red(q.error); };
           } catch (e) { red(e); }
+        });
+      }); }
+      return oku(KK_DEPOAD).then(function (L) {
+        if (!KK_SINIF) return L;
+        return oku(KK_KITAP).then(function (O) {
+          for (var s in O) if (!L[s] && O[s].c && O[s].t < KK_AYRILDI) { L[s] = O[s]; kkKaydet(s); }
+          return L;
         });
       }).then(function (L) {
         KK.depo = 'idb';
@@ -1413,8 +1431,11 @@
         var tx = db.transaction(KK_DEPO, 'readwrite'), st = tx.objectStore(KK_DEPO);
         L.forEach(function (s) {
           var r = KK.M[s];
-          if (r) st.put({ id: KK_KITAP + '|' + s, kitap: KK_KITAP, s: +s, t: r.t, c: r.c || '' });
+          if (r) st.put({ id: KK_DEPOAD + '|' + s, kitap: KK_DEPOAD, s: +s, t: r.t, c: r.c || '', u: kkSahip() });
         });
+        tx.oncomplete = function () {                       /* eşitleyiciye haber (storage olayı) */
+          if (!window.KITAP_MEB) try { localStorage.setItem('kidefKitapYazi', JSON.stringify({ k: KK_DEPOAD, t: Date.now() })); } catch (e) { }
+        };
         tx.onerror = function () { KK.depo = 'ls'; kkLsYaz(); };
       }, function () { KK.depo = 'ls'; kkLsYaz(); });
     }
@@ -4440,6 +4461,20 @@
       kkYayilimGonder();
       /* açılışta en son yazılan yere yönlendirme yok (27.10.2026) */
     });
+    /* başka cihazda yazılan sayfa (sistem/kitapesit.js): burada bu arada yazıldıysa alınmaz, sonra birleştirilir */
+    window.__kkEsit = {
+      ad: KK_DEPOAD,
+      ver: function (s, t, rec) {
+        var o = KK.M[s];
+        if (!KK.hazir || KK.depo !== 'idb' || kkYazBek[s] || (o ? o.t : 0) !== t) return false;
+        var eski = {};                                      /* aynı çizgi aynı nesne kalır: geri al onu bulur */
+        kkCizgiler(o).forEach(function (c) { eski[kkKodla(c)] = c; });
+        KK.M[s] = { t: rec.t, c: rec.c, L: kkSayfaCoz(rec.c).map(function (c) { return eski[kkKodla(c)] || c; }) };
+        kkKaydet(s); kkSayfaCiz(+s, true); kkYayilimGonder();
+        return true;
+      }
+    };
+    if (!window.KITAP_MEB) try { localStorage.setItem('kidefKitapYazi', JSON.stringify({ k: KK_DEPOAD, t: Date.now(), ac: 1 })); } catch (e) { }
     var kkDis = {
       acik: function () { return KK.acik; }, ac: kkAc, kapat: kkKapat,
       kitap: KK_KITAP, hazir: function () { return KK.hazir; }, depo: function () { return KK.depo; },
@@ -11529,7 +11564,7 @@
       var g = tkSayfa1x(m.p), W = sahne.clientWidth, H = sahne.clientHeight;
       if (!g || !W || !H) return;
       var vw = Math.max(0.02, sayi(m.fw, 1)) * g.en, vh = Math.max(0.02, sayi(m.fh, 1)) * g.boy;
-      var o = Math.max(ENAZ, Math.min(ENCOK, Math.min(W / vw, H / vh)));
+      var o = Math.max(ENAZ, Math.min(ELCOK, Math.min(W / vw, H / vh)));
       var px = g.x + sayi(m.fx, 0.5) * g.en, py = g.y + sayi(m.fy, 0.5) * g.boy;
       z.o = o; z.x = (W / 2 - px) * o; z.y = (H / 2 - py) * o;
       sinirla(); zUygula(false);
